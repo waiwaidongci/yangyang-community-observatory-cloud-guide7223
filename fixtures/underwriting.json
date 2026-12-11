@@ -1,0 +1,70 @@
+{
+  "terms": [
+    {
+      "term": "voucher-good",
+      "kind": "voucher",
+      "rules": [
+        {"when": ["both_qualified", "appointment_open"], "payout": 4},
+        {"when": ["exactly_one_expired"], "payout": 2},
+        {"when": [], "payout": 0}
+      ]
+    },
+    {
+      "term": "policy-good",
+      "kind": "policy",
+      "rules": [
+        {"when": ["both_qualified", "appointment_open"], "payout": 4},
+        {"when": ["exactly_one_expired"], "payout": 2},
+        {"when": [], "payout": 0}
+      ]
+    }
+  ],
+  "policies": [
+    {"policy": "policy-east-1", "term": "policy-good", "premium": 1}
+  ],
+  "desk": {"desk": "east-desk", "cash": 10},
+  "quote": {
+    "batch": "east-batch-1",
+    "desk": "east-desk",
+    "runbook": {
+      "freshness": 20,
+      "query_at": 116,
+      "appointment": [90, 145],
+      "max_cloud_percent": 55,
+      "min_visibility_km10": 32
+    },
+    "park_slips": [
+      {"id": "P0", "offset": 0, "partners": ["R0", "R1"]},
+      {"id": "P1", "offset": 0, "partners": ["R0", "R1"]}
+    ],
+    "ridge_slips": [
+      {"id": "R0", "offset": 0, "partners": ["P0", "P1"]},
+      {"id": "R1", "offset": 1, "partners": ["P0", "P1"]}
+    ],
+    "nights": [
+      {
+        "night": "n1",
+        "park_observation": {"observed_at": 96, "cloud_percent": 40, "visibility_km10": 46},
+        "ridge_observation": {"observed_at": 104, "cloud_percent": 48, "visibility_km10": 42}
+      },
+      {
+        "night": "n2",
+        "park_observation": {"observed_at": 96, "cloud_percent": 40, "visibility_km10": 46},
+        "ridge_observation": {"observed_at": 104, "cloud_percent": 48, "visibility_km10": 42}
+      }
+    ],
+    "voucher_terms": ["voucher-good"]
+  },
+  "sign": {
+    "order": "east-order-1",
+    "batch": "east-batch-1",
+    "max_premium": 1,
+    "max_reserve": 0,
+    "preference": "premium"
+  },
+  "stub": {"batch": "east-batch-1", "park": "P0", "ridge": "R0", "source": "stub-2026-12-11"},
+  "expected_tiers": [
+    {"premium": 0, "reserve": 8, "policies": []},
+    {"premium": 1, "reserve": 0, "policies": ["policy-east-1"]}
+  ]
+}

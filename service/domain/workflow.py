@@ -1,5 +1,5 @@
 """Wire each guide's actions through the same transactional operator interface."""
-from . import audiences, decisions, desk, index, releases
+from . import audiences, decisions, desk, index, releases, underwriting
 
 
 def configure(db):
@@ -7,6 +7,7 @@ def configure(db):
     audiences.configure(db)
     index.configure(db)
     desk.configure(db)
+    underwriting.configure(db)
 
 
 def stage(db, data):
@@ -41,6 +42,19 @@ ACTIONS = {
     "prepare-evidence-copy": desk.prepare,
     "issue-evidence-copy": desk.issue,
     "withdraw-evidence-copy": desk.withdraw,
+    "register-weather-term": underwriting.register_term,
+    "register-underwriting-policy": underwriting.register_policy,
+    "open-underwriting-desk": underwriting.open_desk,
+    "show-underwriting-desk": underwriting.show_desk,
+    "price-weather-cover": underwriting.price_cover,
+    "sign-underwriting-order": underwriting.sign_order,
+    "receive-pairing-stub": underwriting.receive_stub,
+    "read-underwriting-order": underwriting.read_order,
 }
 
-REPLAY_ACTIONS = set()
+REPLAY_ACTIONS = {
+    "sign-underwriting-order",
+    "register-weather-term",
+    "register-underwriting-policy",
+    "open-underwriting-desk",
+}

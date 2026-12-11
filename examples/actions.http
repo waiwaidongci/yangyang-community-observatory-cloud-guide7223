@@ -333,3 +333,133 @@ Content-Type: application/json
     "at": 110
   }
 }
+
+###
+
+# 7. Weather voucher underwriting: register the voucher and policy terms
+POST {{base}}/v1/actions/register-weather-term
+Content-Type: application/json
+
+{
+  "term": "voucher-good",
+  "kind": "voucher",
+  "rules": [
+    {"when": ["both_qualified", "appointment_open"], "payout": 4},
+    {"when": ["exactly_one_expired"], "payout": 2},
+    {"when": [], "payout": 0}
+  ]
+}
+
+###
+
+# 8. Register the matching policy term and the federation policy (premium 1)
+POST {{base}}/v1/actions/register-weather-term
+Content-Type: application/json
+
+{
+  "term": "policy-good",
+  "kind": "policy",
+  "rules": [
+    {"when": ["both_qualified", "appointment_open"], "payout": 4},
+    {"when": ["exactly_one_expired"], "payout": 2},
+    {"when": [], "payout": 0}
+  ]
+}
+
+###
+
+POST {{base}}/v1/actions/register-underwriting-policy
+Content-Type: application/json
+
+{
+  "policy": "policy-east-1",
+  "term": "policy-good",
+  "premium": 1
+}
+
+###
+
+# 9. Open the teller desk with its float
+POST {{base}}/v1/actions/open-underwriting-desk
+Content-Type: application/json
+
+{
+  "desk": "east-desk",
+  "cash": 10
+}
+
+###
+
+# 10. Price the cover over two park-edge and two ridge clock slips
+POST {{base}}/v1/actions/price-weather-cover
+Content-Type: application/json
+
+{
+  "batch": "east-batch-1",
+  "desk": "east-desk",
+  "runbook": {
+    "freshness": 20,
+    "query_at": 116,
+    "appointment": [90, 145],
+    "max_cloud_percent": 55,
+    "min_visibility_km10": 32
+  },
+  "park_slips": [
+    {"id": "P0", "offset": 0, "partners": ["R0", "R1"]},
+    {"id": "P1", "offset": 0, "partners": ["R0", "R1"]}
+  ],
+  "ridge_slips": [
+    {"id": "R0", "offset": 0, "partners": ["P0", "P1"]},
+    {"id": "R1", "offset": 1, "partners": ["P0", "P1"]}
+  ],
+  "nights": [
+    {
+      "night": "n1",
+      "park_observation": {"observed_at": 96, "cloud_percent": 40, "visibility_km10": 46},
+      "ridge_observation": {"observed_at": 104, "cloud_percent": 48, "visibility_km10": 42}
+    },
+    {
+      "night": "n2",
+      "park_observation": {"observed_at": 96, "cloud_percent": 40, "visibility_km10": 46},
+      "ridge_observation": {"observed_at": 104, "cloud_percent": 48, "visibility_km10": 42}
+    }
+  ],
+  "voucher_terms": ["voucher-good"]
+}
+
+###
+
+# 11. Sign within a premium budget of 1 and no willingness to escrow tokens
+POST {{base}}/v1/actions/sign-underwriting-order
+Content-Type: application/json
+
+{
+  "order": "east-order-1",
+  "batch": "east-batch-1",
+  "max_premium": 1,
+  "max_reserve": 0,
+  "preference": "premium"
+}
+
+###
+
+# 12. A late same-night stub prunes the surviving arrangements and revalues the reserve
+POST {{base}}/v1/actions/receive-pairing-stub
+Content-Type: application/json
+
+{
+  "batch": "east-batch-1",
+  "park": "P0",
+  "ridge": "R0",
+  "source": "stub-2026-12-11"
+}
+
+###
+
+# 13. Read back the signed order
+POST {{base}}/v1/actions/read-underwriting-order
+Content-Type: application/json
+
+{
+  "order": "east-order-1"
+}
